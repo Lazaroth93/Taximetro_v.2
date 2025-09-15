@@ -1,0 +1,40 @@
+### Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+*.egg-info/
+.eggs/
+dist/
+build/
+
+### Virtual environments
+.venv/
+venv/
+.env/
+.env.local
+.venv.local
+.entorno_python/
+
+### IDE/Editor
+.vscode/
+.idea/
+
+### Logs
+*.log
+taximetro.log
+
+### Streamlit
+.streamlit/
+
+### OS junk
+.DS_Store
+Thumbs.db
+
+### Data files (runtime outputs)
+historial.txt
