@@ -51,13 +51,12 @@ if not taxi.trip_active:
             taxi.stop_rate = DEFAULT_STOP_RATE
         if taxi.move_rate != DEFAULT_MOVE_RATE:
             taxi.move_rate = DEFAULT_MOVE_RATE
-
-# Botón de inicio (solo visible si no hay viaje activo)
-if not taxi.trip_active:
-    if st.button("▶️ Iniciar viaje"):
-        taxi.start_trip()
-        st.success("🚦 Viaje iniciado")
-        st.rerun()
+            
+    # Botón de inicio en la vista principal
+    if not taxi.trip_active:
+        if st.button("▶️ Iniciar viaje"):
+            taxi.start_trip()
+            st.rerun()
 
 # Botones de control (solo visibles durante el viaje activo)
 if taxi.trip_active:
@@ -107,15 +106,20 @@ if taxi.trip_active:
     container = st.empty()
     while taxi.trip_active:
         with container.container():
+            # Calcular tiempos con precisión
             elapsed_state = taxi.elapsed_in_state()
             stop_time = taxi.stop_time
             moving_time = taxi.moving_time
+            
+            # Actualizar tiempo según estado actual
             if taxi.state == "stop":
                 stop_time += elapsed_state
             elif taxi.state == "moving":
                 moving_time += elapsed_state
+                
+            # Calcular totales con alta precisión
             total_time = stop_time + moving_time
-            fare = stop_time * taxi.stop_rate + moving_time * taxi.move_rate
+            fare = (stop_time * taxi.stop_rate) + (moving_time * taxi.move_rate)
             c1, c2, c3, c4 = st.columns(4)
             c1.metric("⏱️ Tiempo total", f"{total_time:.1f} s")
             c2.metric("🛑 Tiempo detenido", f"{stop_time:.1f} s")
