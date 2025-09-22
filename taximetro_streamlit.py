@@ -52,43 +52,43 @@ if not taxi.trip_active:
         if taxi.move_rate != DEFAULT_MOVE_RATE:
             taxi.move_rate = DEFAULT_MOVE_RATE
 
-# Botones para controlar el viaje
-col1, col2, col3 = st.columns(3)
+# Botón de inicio (solo visible si no hay viaje activo)
+if not taxi.trip_active:
+    if st.button("▶️ Iniciar viaje"):
+        taxi.start_trip()
+        st.success("🚦 Viaje iniciado")
+        st.rerun()
 
-if col1.button("▶️ Iniciar") and not taxi.trip_active:
-    taxi.start_trip()
-    st.success("🚦 Viaje iniciado")
-    st.rerun()
+# Botones de control (solo visibles durante el viaje activo)
+if taxi.trip_active:
+    # Contenedor para botones de control
+    control_container = st.container()
+    with control_container:
+        col1, col2, col3 = st.columns([1, 1, 1])
+        
+        # Botones de control en la misma línea
+        if col1.button("🛑 Detener"):
+            taxi.change_state("stop")
+            st.info("🛑 Vehículo detenido")
 
-if col2.button("🛑 Detener") and taxi.trip_active:
-    taxi.change_state("stop")
-    st.info("🛑 Vehículo detenido")
-
-if col3.button("🚗 Mover") and taxi.trip_active:
-    taxi.change_state("moving")
-    st.info("🚗 Vehículo en movimiento")
-
+        if col2.button("🚗 Mover"):
+            taxi.change_state("moving")
+            st.info("🚗 Vehículo en movimiento")
+            
+        if col3.button("❌ Finalizar viaje"):
+            resumen = taxi.stop_trip()
+            with st.container():
+                st.subheader("🧾 Resumen del viaje:")
+                st.write(f"⏱ Tiempo detenido: {resumen['stop_time']:.1f} segundos")
+                st.write(f"🚙 Tiempo en movimiento: {resumen['moving_time']:.1f} segundos")
+                st.write(f"💰 Total a pagar: **${resumen['fare']:.2f}**")
+                if st.button("🔄 Salir al menú principal"):
+                    st.session_state.taximetro = Taximetro()
+                    st.rerun()
 
 # Contenedor exclusivo para resumen
 if "resumen_container" not in st.session_state:
     st.session_state.resumen_container = st.empty()
-
-
-# Botón finalizar viaje
-if st.button("✅ Finalizar viaje") and taxi.trip_active:
-    resumen = taxi.stop_trip()
-    resumen_container = st.session_state.resumen_container
-    with resumen_container.container():
-        st.subheader("🧾 Resumen del viaje:")
-        st.write(f"⏱ Tiempo detenido: {resumen['stop_time']:.1f} segundos")
-        st.write(f"🚙 Tiempo en movimiento: {resumen['moving_time']:.1f} segundos")
-        st.write(f"💰 Total a pagar: **${resumen['fare']:.2f}**")
-        if st.button("🔄 Volver a configuración de tarifas"):
-            # Reiniciar taxímetro y refrescar la página
-            st.session_state.taximetro = Taximetro()
-            st.session_state.resumen_container.empty()
-            st.experimental_rerun()
-
 
 # Mostrar estado actual 
 import time as _time
