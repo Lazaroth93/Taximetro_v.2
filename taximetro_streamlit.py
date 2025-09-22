@@ -117,10 +117,10 @@ if taxi.trip_active:
             total_time = stop_time + moving_time
             fare = stop_time * taxi.stop_rate + moving_time * taxi.move_rate
             c1, c2, c3, c4 = st.columns(4)
-            c1.metric("⏱️ Tiempo total", f"{total_time:.2f} s")
-            c2.metric("🛑 Tiempo detenido", f"{stop_time:.2f} s")
-            c3.metric("🚗 Tiempo en movimiento", f"{moving_time:.2f} s")
+            c1.metric("⏱️ Tiempo total", f"{total_time:.1f} s")
+            c2.metric("🛑 Tiempo detenido", f"{stop_time:.1f} s")
+            c3.metric("🚗 Tiempo en movimiento", f"{moving_time:.1f} s")
             c4.metric("💰 Dinero acumulado", f"${fare:.2f}")
-        _time.sleep(1)
+        _time.sleep(0.1)
     # Limpiar el contenedor al salir del bucle para ocultar el contador
     container.empty()
